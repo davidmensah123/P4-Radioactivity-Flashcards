@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCSE Physics: Atomic Structure and Radioactivity</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flipped {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-900">
+
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-indigo-700 mb-2">Unit 4: Atomic Structure and Radioactivity</h1>
+            <p class="text-slate-600">GCSE Physics Revision Flashcards</p>
+        </header>
+
+        <!-- Progress Section -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span id="progress-text" class="text-sm font-medium text-slate-500">Card 1 of 15</span>
+                <span id="score-text" class="text-sm font-medium text-green-600">Mastered: 0</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2">
+                <div id="progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all duration-300" style="width: 6.6%"></div>
+            </div>
+        </div>
+
+        <!-- Flashcard Container -->
+        <div class="perspective h-80 w-full mb-8">
+            <div id="card-inner" class="flip-card-inner" onclick="flipCard()">
+                <!-- Front -->
+                <div class="flip-card-front bg-white">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-400 mb-4 block">Question / Term</span>
+                    <h2 id="card-question" class="text-2xl md:text-3xl font-bold text-slate-800 text-center px-4">Atom</h2>
+                    <p class="mt-6 text-xs text-slate-400 italic">Click card to reveal answer</p>
+                </div>
+                <!-- Back -->
+                <div class="flip-card-back bg-indigo-50 text-indigo-900">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-400 mb-4 block">Definition / Answer</span>
+                    <p id="card-answer" class="text-lg md:text-xl leading-relaxed text-center px-4 font-medium">The smallest part of an element that can exist, consisting of a nucleus containing protons and neutrons, surrounded by electrons.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <button onclick="prevCard()" class="flex items-center justify-center px-4 py-3 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition shadow-sm font-medium">
+                ← Previous
+            </button>
+            <button onclick="markMastered()" class="flex items-center justify-center px-4 py-3 bg-green-500 text-white rounded-xl hover:bg-green-600 transition shadow-md font-medium">
+                Mastered!
+            </button>
+            <button onclick="shuffleCards()" class="flex items-center justify-center px-4 py-3 bg-indigo-100 text-indigo-700 rounded-xl hover:bg-indigo-200 transition shadow-sm font-medium">
+                Shuffle
+            </button>
+            <button onclick="nextCard()" class="flex items-center justify-center px-4 py-3 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition shadow-sm font-medium">
+                Next →
+            </button>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm text-sm text-slate-500">
+            <h3 class="font-bold text-slate-700 mb-2">Quick Controls:</h3>
+            <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Space / Enter:</strong> Flip Card</li>
+                <li><strong>Arrow Keys:</strong> Next/Previous Card</li>
+                <li><strong>Click:</strong> Flip Card manually</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const cards = [
+            { term: "Atom", def: "The smallest part of an element that can exist, consisting of a nucleus containing protons and neutrons, surrounded by electrons." },
+            { term: "Isotope", def: "Atoms of the same element that have the same number of protons but a different number of neutrons." },
+            { term: "Mass Number", def: "The total number of protons and neutrons in the nucleus of an atom." },
+            { term: "Atomic Number", def: "The number of protons in the nucleus of an atom (which determines the element)." },
+            { term: "Ionisation", def: "The process of adding or removing electrons from an atom, giving it a positive or negative charge." },
+            { term: "Alpha Radiation (α)", def: "Consists of 2 protons and 2 neutrons (a helium nucleus). It is highly ionising but has low penetration (stopped by paper)." },
+            { term: "Beta Radiation (β)", def: "A fast-moving electron emitted by the nucleus when a neutron turns into a proton. Moderately ionising, stopped by aluminium." },
+            { term: "Gamma Radiation (γ)", def: "Short wavelength electromagnetic radiation. Weakly ionising but highly penetrating (stopped by thick lead or concrete)." },
+            { term: "Activity", def: "The rate at which a source of unstable nuclei decays, measured in Becquerels (Bq)." },
+            { term: "Half-life", def: "The time it takes for the number of nuclei of a radioactive isotope in a sample to halve." },
+            { term: "Radioactive Contamination", def: "The unwanted presence of materials containing radioactive atoms on other materials." },
+            { term: "Irradiation", def: "The process of exposing an object to nuclear radiation. The object does not become radioactive." },
+            { term: "Nuclear Fission", def: "The splitting of a large, unstable nucleus into two smaller nuclei, releasing energy." },
+            { term: "Nuclear Fusion", def: "The joining of two light nuclei to form a heavier nucleus, releasing massive amounts of energy (occurs in stars)." },
+            { term: "Geiger-Muller Tube", def: "A device used to detect and measure radiation levels by counting the number of ionising particles." }
+        ];
+
+        let currentIndex = 0;
+        let masteredCount = 0;
+        const masteredIndices = new Set();
+        let currentDeck = [...cards];
+
+        const cardInner = document.getElementById('card-inner');
+        const qElem = document.getElementById('card-question');
+        const aElem = document.getElementById('card-answer');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreText = document.getElementById('score-text');
+
+        function updateUI() {
+            cardInner.classList.remove('flipped');
+            
+            setTimeout(() => {
+                qElem.innerText = currentDeck[currentIndex].term;
+                aElem.innerText = currentDeck[currentIndex].def;
+                
+                progressText.innerText = `Card ${currentIndex + 1} of ${currentDeck.length}`;
+                progressBar.style.width = `${((currentIndex + 1) / currentDeck.length) * 100}%`;
+                scoreText.innerText = `Mastered: ${masteredCount}`;
+            }, 100);
+        }
+
+        function flipCard() {
+            cardInner.classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % currentDeck.length;
+            updateUI();
+        }
+
+        function prevCard() {
+            currentIndex = (currentIndex - 1 + currentDeck.length) % currentDeck.length;
+            updateUI();
+        }
+
+        function shuffleCards() {
+            for (let i = currentDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentDeck[i], currentDeck[j]] = [currentDeck[j], currentDeck[i]];
+            }
+            currentIndex = 0;
+            updateUI();
+        }
+
+        function markMastered() {
+            const currentTerm = currentDeck[currentIndex].term;
+            if (!masteredIndices.has(currentTerm)) {
+                masteredIndices.add(currentTerm);
+                masteredCount++;
+                updateUI();
+                scoreText.classList.add('scale-110', 'font-bold');
+                setTimeout(() => scoreText.classList.remove('scale-110', 'font-bold'), 300);
+            }
+            nextCard();
+        }
+
+        updateUI();
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.key === 'ArrowRight') {
+                nextCard();
+            } else if (e.key === 'ArrowLeft') {
+                prevCard();
+            }
+        });
+    </script>
+</body>
+</html>
